@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashen Academy - Training Platform</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="bg-slate-900 p-4 flex justify-between items-center">
+  <h1 class="text-xl font-bold text-indigo-400">Dashen Academy</h1>
+  <span id="health-status" class="text-sm text-slate-400">Checking backend...</span>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="py-20 text-center">
+  <h2 class="text-4xl font-bold mb-4">Hands-on DevOps & Cloud Training</h2>
+  <p class="text-slate-400 max-w-xl mx-auto">
+    Production-style training platform deployed using AWS, Kubernetes, CI/CD and Monitoring.
+  </p>
+</section>
+
+<!-- ================= COURSES ================= -->
+<section class="bg-slate-900 py-16">
+  <div class="max-w-5xl mx-auto px-6">
+    <h3 class="text-2xl font-bold mb-6 text-indigo-400">Available Courses</h3>
+
+    <ul id="course-list" class="space-y-3 text-slate-300">
+      <li>Loading courses...</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= ENROLL ================= -->
+<section class="py-16 bg-slate-950">
+  <div class="max-w-md mx-auto px-6">
+    <h3 class="text-2xl font-bold mb-6 text-indigo-400">Enroll Now</h3>
+
+    <div class="space-y-4">
+      <input id="student-name" type="text" placeholder="Your Name"
+        class="w-full p-3 rounded bg-slate-800 border border-slate-700">
+
+      <input id="course-name" type="text" placeholder="Course Name"
+        class="w-full p-3 rounded bg-slate-800 border border-slate-700">
+
+      <button onclick="enrollStudent()"
+        class="w-full bg-indigo-600 hover:bg-indigo-700 p-3 rounded font-bold">
+        Enroll
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-slate-900 text-center p-6 text-sm text-slate-400">
+  © 2025 Dashen Academy | Built with DevOps & SRE practices
+</footer>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+/*
+  API base URL logic
+  - Local: http://localhost:5000
+  - Docker / K8s: via Ingress (/api)
+*/
+const API_BASE_URL =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "/api";
+
+// ------------------ Health Check ------------------
+async function checkHealth() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/health`);
+    const data = await res.json();
+    document.getElementById("health-status").textContent =
+      "Backend Status: " + data.status;
+  } catch (err) {
+    document.getElementById("health-status").textContent =
+      "Backend Unreachable";
+  }
+}
+
+// ------------------ Load Courses ------------------
+async function loadCourses() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/courses`);
+    const courses = await res.json();
+
+    const list = document.getElementById("course-list");
+    list.innerHTML = "";
+
+    courses.forEach(course => {
+      const li = document.createElement("li");
+      li.className = "bg-slate-800 p-4 rounded";
+      li.textContent = course.name;
+      list.appendChild(li);
+    });
+  } catch (err) {
+    document.getElementById("course-list").innerHTML =
+      "<li class='text-red-400'>Failed to load courses</li>";
+  }
+}
+
+// ------------------ Enroll ------------------
+async function enrollStudent() {
+  const name = document.getElementById("student-name").value;
+  const course = document.getElementById("course-name").value;
+
+  if (!name || !course) {
+    alert("Please enter name and course");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/enroll`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, course })
+    });
+
+    const data = await res.json();
+    alert(data.message);
+  } catch (err) {
+    alert("Enrollment failed");
+  }
+}
+
+// ------------------ Init ------------------
+checkHealth();
+loadCourses();
+</script>
+
+</body>
+</html>
+
